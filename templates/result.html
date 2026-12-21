@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hajime — Reading Result</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+<div class="shell">
+
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="mark">は</span>
+            hajime<span class="period">.</span>
+        </a>
+        <a class="back" href="/">← New image</a>
+    </header>
+
+    <main class="main result-main">
+
+        <section class="result-head">
+            <div>
+                <div class="eyebrow"><i></i> YOUR RESULT</div>
+                <h1>Your reading<br><span>is ready.</span></h1>
+                <p>Your image has been processed. Review the annotated image and its recognized Japanese text below.</p>
+            </div>
+            <span class="status">● Processed</span>
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-head">
+                <div>
+                    <small>ANNOTATED IMAGE</small>
+                    <h2>Furigana preview</h2>
+                </div>
+
+                <a class="download" href="{{ output_data_uri }}" download="hajime-annotated.jpg">
+                    ↓ Download image
+                </a>
+            </div>
+
+            {% if font_warning %}
+                <div class="flash-message" role="status">
+                    Japanese font not found on this server. The recognized text and readings are still available below, but the image overlay may not display Japanese characters correctly.
+                </div>
+            {% endif %}
+
+            <div class="image-stage">
+                <img src="{{ output_data_uri }}" alt="Image with furigana annotations">
+            </div>
+
+            <div class="reading-heading">
+                <div>
+                    <small>READING DETAILS</small>
+                    <h2>Recognized Japanese text</h2>
+                </div>
+                <span class="result-count">{{ rows|length }} results</span>
+            </div>
+
+            <div class="reading-list">
+                {% for r in rows %}
+                <article class="reading-item">
+                    <div class="reading-main">
+                        <div class="japanese">{{ r.text }}</div>
+                        <div class="hiragana">{{ r.reading }}</div>
+                        <div class="romaji">{{ r.romaji }}</div>
+                    </div>
+
+                    <div class="confidence">
+                        <span>OCR CONFIDENCE</span>
+                        <strong>{{ "%.1f"|format(r.confidence * 100) }}%</strong>
+                    </div>
+                </article>
+                {% else %}
+                <p class="empty-result">No Japanese text was recognized.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="center">
+            <a class="secondary" href="/">Process another image</a>
+        </div>
+
+        <footer>
+            はじめよう。
+            <span>Let's get started.</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# CPU-only PyTorch packages for EasyOCR. The official PyTorch CPU index is
+# listed first; PyPI remains available for the rest of the dependencies.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+Flask>=3.1,<4
+Pillow>=11,<14
+numpy>=2.0,<3
+opencv-python-headless>=4.10,<6
+
+easyocr==1.7.2
+torch==2.14.1
+torchvision==0.29.1
+
+pykakasi==2.3.0
+SudachiPy==0.6.11
+SudachiDict-core==20260428
