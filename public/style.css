@@ -550,6 +550,25 @@ form {
     font-size: 12px;
 }
 
+.english {
+    margin-top: 9px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.english span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.english.unavailable {
+    color: var(--muted);
+    font-size: 12px;
+}
+
 .confidence {
     flex-shrink: 0;
     display: flex;

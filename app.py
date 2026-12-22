@@ -11,6 +11,8 @@ import base64
 import io
 import logging
 import os
+import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +40,7 @@ _reader = None
 _kakasi = pykakasi.kakasi()
 _sudachi_tokenizer = None
 _sudachi_checked = False
+JAPANESE_TEXT_RE = re.compile(r"[一-龯ぁ-んァ-ヶ]")
 
 
 def is_vercel() -> bool:
@@ -139,6 +142,22 @@ def convert_reading(text: str) -> tuple[str, str]:
         return fallback_reading(text)
 
 
+@lru_cache(maxsize=512)
+def translate_to_english(text: str) -> str:
+    """Translate Japanese text to English, caching repeated OCR results."""
+    if not text or not JAPANESE_TEXT_RE.search(text):
+        return text
+
+    try:
+        from deep_translator import GoogleTranslator
+
+        translated = GoogleTranslator(source="ja", target="en").translate(text)
+        return translated.strip() if translated else ""
+    except Exception:
+        logger.exception("English translation failed")
+        return ""
+
+
 def font_path() -> str | None:
     """Find a Japanese-capable font on Windows or common Linux images."""
     configured = os.environ.get("HAJIME_FONT_PATH")
@@ -188,11 +207,13 @@ def annotate_image(image: Image.Image, results: list[Any]) -> tuple[Image.Image,
                 continue
 
             kana, romaji = convert_reading(recognized_text)
+            translation = translate_to_english(recognized_text)
             extracted.append(
                 {
                     "text": recognized_text,
                     "reading": kana,
                     "romaji": romaji,
+                    "english": translation,
                     "confidence": round(float(confidence), 4),
                 }
             )

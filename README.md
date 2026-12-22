@@ -87,9 +87,8 @@ Vercel currently documents a Large Functions beta for larger bundles; availabili
 - Japanese and English OCR with EasyOCR.
 - Japanese readings from SudachiPy, with pykakasi fallback.
 - Hiragana and romaji display.
+- English translation for recognized Japanese text.
 - Annotated image preview and download.
-
-Translation is not implemented in this version.
 
 ## Before using this publicly
 
