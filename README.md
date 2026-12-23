@@ -88,6 +88,7 @@ Vercel currently documents a Large Functions beta for larger bundles; availabili
 - Japanese readings from SudachiPy, with pykakasi fallback.
 - Hiragana and romaji display.
 - English translation for recognized Japanese text.
+- N4 and N5 vocabulary flashcards loaded from the JLPT Vocabulary API.
 - Annotated image preview and download.
 
 ## Before using this publicly
