@@ -14,3 +14,4 @@ torchvision==0.29.1
 pykakasi==2.3.0
 SudachiPy==0.6.11
 SudachiDict-core==20260428
+deep-translator>=1.11,<2

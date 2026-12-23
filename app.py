@@ -11,11 +11,17 @@ import base64
 import io
 import logging
 import os
+import re
+import json
+import secrets
+from urllib.request import urlopen
+from urllib.error import HTTPError, URLError
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import pykakasi
-from flask import Flask, flash, redirect, render_template, request, send_from_directory, url_for
+from flask import Flask, flash, redirect, render_template, request, send_from_directory, session, url_for
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -38,6 +44,52 @@ _reader = None
 _kakasi = pykakasi.kakasi()
 _sudachi_tokenizer = None
 _sudachi_checked = False
+JAPANESE_TEXT_RE = re.compile(r"[一-龯ぁ-んァ-ヶ]")
+JLPT_VOCAB_API = "https://jlpt-vocab-api.vercel.app/api/words"
+VOCABULARY_TOTALS = {"N5": 662, "N4": 632}
+VOCABULARY_PAGE_SIZE = 12
+VOCABULARY_DATA_CACHE: dict[int, list[dict[str, str]]] = {}
+
+
+def get_jlpt_vocabulary(level: int, limit: int = 12, offset: int = 0) -> list[dict[str, str]]:
+    """Fetch N4/N5 vocabulary from the JLPT Vocabulary API."""
+    if level not in VOCABULARY_DATA_CACHE:
+        try:
+            with urlopen(
+                f"{JLPT_VOCAB_API}/all?level={level}",
+                timeout=15,
+            ) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError, UnicodeDecodeError):
+            logger.exception("JLPT vocabulary API request failed for level %s", level)
+            return []
+
+        if not isinstance(payload, list):
+            logger.error("JLPT vocabulary API returned an invalid response for level %s", level)
+            return []
+
+        cards = [
+            {
+                "japanese": str(item.get("word") or ""),
+                "reading": str(item.get("furigana") or ""),
+                "romaji": str(item.get("romaji") or ""),
+                "english": str(item.get("meaning") or ""),
+            }
+            for item in payload
+            if isinstance(item, dict) and item.get("word")
+        ]
+        if not cards:
+            logger.error("JLPT vocabulary API returned no vocabulary for level %s", level)
+            return []
+        VOCABULARY_DATA_CACHE[level] = cards
+
+    return VOCABULARY_DATA_CACHE[level][offset : offset + limit]
+
+
+def random_vocabulary_offset(level: str, exclude: int | None = None) -> int:
+    page_offsets = list(range(0, VOCABULARY_TOTALS[level] - VOCABULARY_PAGE_SIZE + 1, VOCABULARY_PAGE_SIZE))
+    available_offsets = [offset for offset in page_offsets if offset != exclude]
+    return secrets.choice(available_offsets)
 
 
 def is_vercel() -> bool:
@@ -139,6 +191,22 @@ def convert_reading(text: str) -> tuple[str, str]:
         return fallback_reading(text)
 
 
+@lru_cache(maxsize=512)
+def translate_to_english(text: str) -> str:
+    """Translate Japanese text to English, caching repeated OCR results."""
+    if not text or not JAPANESE_TEXT_RE.search(text):
+        return text
+
+    try:
+        from deep_translator import GoogleTranslator
+
+        translated = GoogleTranslator(source="ja", target="en").translate(text)
+        return translated.strip() if translated else ""
+    except Exception:
+        logger.exception("English translation failed")
+        return ""
+
+
 def font_path() -> str | None:
     """Find a Japanese-capable font on Windows or common Linux images."""
     configured = os.environ.get("HAJIME_FONT_PATH")
@@ -188,11 +256,13 @@ def annotate_image(image: Image.Image, results: list[Any]) -> tuple[Image.Image,
                 continue
 
             kana, romaji = convert_reading(recognized_text)
+            translation = translate_to_english(recognized_text)
             extracted.append(
                 {
                     "text": recognized_text,
                     "reading": kana,
                     "romaji": romaji,
+                    "english": translation,
                     "confidence": round(float(confidence), 4),
                 }
             )
@@ -282,6 +352,47 @@ def local_stylesheet():
     return send_from_directory(PUBLIC_DIR, "style.css")
 
 
+@app.route("/refresh-vocabulary/<level>", methods=["POST"])
+def refresh_vocabulary(level):
+    levels = {"N5": 5, "N4": 4}
+    level = level.upper()
+    api_level = levels.get(level)
+    if api_level is None:
+        return redirect(url_for("index"))
+
+    page_offsets = list(range(0, VOCABULARY_TOTALS[level] - VOCABULARY_PAGE_SIZE + 1, VOCABULARY_PAGE_SIZE))
+    offsets = session.get("vocabulary_offsets", {})
+    current_offset = request.form.get("offset", default=offsets.get(level, 0), type=int)
+    if current_offset not in page_offsets:
+        current_offset = 0
+    next_page = (page_offsets.index(current_offset) + 1) % len(page_offsets)
+    offset = page_offsets[next_page]
+    cards = get_jlpt_vocabulary(api_level, 12, offset)
+
+    if cards:
+        offsets[level] = offset
+        session["vocabulary_offsets"] = offsets
+        flash(f"{level} vocabulary refreshed.")
+    else:
+        flash(f"{level} vocabulary could not be refreshed. Please try again.")
+
+    vocabulary = {}
+    for label, other_api_level in (("N5", 5), ("N4", 4)):
+        if label == level and cards:
+            vocabulary[label] = cards
+        else:
+            vocabulary[label] = get_jlpt_vocabulary(
+                other_api_level,
+                12,
+                offsets.get(label, 0),
+            )
+    return render_template(
+        "index.html",
+        vocabulary=vocabulary,
+        vocabulary_offsets=offsets,
+    )
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
@@ -321,7 +432,30 @@ def index():
             font_warning=font_missing,
         )
 
-    return render_template("index.html")
+    vocabulary = {}
+    offsets = session.get("vocabulary_offsets", {})
+    for label, api_level in (("N5", 5), ("N4", 4)):
+        previous_offset = offsets.get(label)
+        offset = random_vocabulary_offset(label, previous_offset)
+        cards = get_jlpt_vocabulary(api_level, VOCABULARY_PAGE_SIZE, offset)
+        if cards:
+            offsets[label] = offset
+        else:
+            fallback_offset = previous_offset if previous_offset is not None else 0
+            cards = get_jlpt_vocabulary(api_level, VOCABULARY_PAGE_SIZE, fallback_offset)
+            if cards:
+                offsets[label] = fallback_offset
+        vocabulary[label] = cards
+    session["vocabulary_offsets"] = offsets
+    response = app.make_response(
+        render_template(
+            "index.html",
+            vocabulary=vocabulary,
+            vocabulary_offsets=offsets,
+        )
+    )
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 
 @app.errorhandler(RequestEntityTooLarge)
@@ -333,7 +467,15 @@ def handle_large_upload(_error):
 @app.errorhandler(500)
 def handle_server_error(_error):
     logger.exception("Unhandled server error")
-    return render_template("index.html"), 500
+    vocabulary = {}
+    offsets = session.get("vocabulary_offsets", {})
+    for label, api_level in (("N5", 5), ("N4", 4)):
+        vocabulary[label] = get_jlpt_vocabulary(api_level, 12, offsets.get(label, 0))
+    return render_template(
+        "index.html",
+        vocabulary=vocabulary,
+        vocabulary_offsets=offsets,
+    ), 500
 
 
 if __name__ == "__main__":

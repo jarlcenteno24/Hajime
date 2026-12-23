@@ -71,6 +71,11 @@
                         <div class="japanese">{{ r.text }}</div>
                         <div class="hiragana">{{ r.reading }}</div>
                         <div class="romaji">{{ r.romaji }}</div>
+                        {% if r.english %}
+                        <div class="english"><span>English:</span> {{ r.english }}</div>
+                        {% else %}
+                        <div class="english unavailable">English translation unavailable</div>
+                        {% endif %}
                     </div>
 
                     <div class="confidence">

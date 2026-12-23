@@ -86,6 +86,65 @@
             </form>
         </section>
 
+        <section class="vocabulary-section" id="vocabulary">
+            <div class="vocabulary-heading">
+                <div>
+                    <div class="eyebrow"><i></i> QUICK PRACTICE</div>
+                    <h2>Vocabulary flashcards</h2>
+                </div>
+                <p>Tap a card to reveal its meaning.</p>
+            </div>
+
+            <div class="vocabulary-levels">
+                {% for level in ["N5", "N4"] %}
+                <article class="level-panel">
+                    <div class="level-head">
+                        <div>
+                            <span class="level-badge">{{ level }}</span>
+                            <h3>{{ level }} vocabulary</h3>
+                        </div>
+                        <div class="level-actions">
+                            <span class="card-count">{{ vocabulary[level]|length }} cards</span>
+                            <form action="{{ url_for('refresh_vocabulary', level=level) }}" method="POST">
+                                <input type="hidden" name="offset" value="{{ vocabulary_offsets.get(level, 0) }}">
+                                <button class="refresh-button" type="submit" aria-label="Refresh {{ level }} vocabulary cards">
+                                    <span aria-hidden="true">↻</span> Refresh
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    {% if vocabulary[level] %}
+                    <div class="flashcard-grid">
+                        {% for card in vocabulary[level] %}
+                        <button class="flashcard" type="button" aria-label="Flip {{ card.japanese }} flashcard" aria-pressed="false">
+                            <span class="flashcard-inner">
+                                <span class="flashcard-face flashcard-front">
+                                    <span class="flashcard-label">JAPANESE</span>
+                                    <strong>{{ card.japanese }}</strong>
+                                    {% if card.reading %}
+                                    <span>{{ card.reading }}</span>
+                                    {% endif %}
+                                </span>
+                                <span class="flashcard-face flashcard-back">
+                                    <span class="flashcard-label">MEANING</span>
+                                    <strong>{{ card.english }}</strong>
+                                    {% if card.romaji %}
+                                    <span>{{ card.romaji }}</span>
+                                    {% endif %}
+                                </span>
+                            </span>
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="vocabulary-unavailable">Vocabulary could not be loaded right now.</p>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
         <section class="steps">
             <div>
                 <em>01</em>
@@ -156,6 +215,13 @@ drop.addEventListener('drop', event => {
         input.files = transfer.files;
         input.dispatchEvent(new Event('change'));
     }
+});
+
+document.querySelectorAll('.flashcard').forEach(card => {
+    card.addEventListener('click', () => {
+        const flipped = card.classList.toggle('flipped');
+        card.setAttribute('aria-pressed', String(flipped));
+    });
 });
 </script>
 
