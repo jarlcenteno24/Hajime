@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hajime — Subject B Analysis</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="mark">は</span>
+            hajime<span class="period">.</span>
+        </a>
+        <a class="back" href="/#subject-b">← New problem</a>
+    </header>
+
+    <main class="main result-main">
+        <section class="result-head">
+            <div>
+                <div class="eyebrow"><i></i> PHILNITS SUBJECT B</div>
+                <h1>Problem analysis<br><span>is ready.</span></h1>
+                <p>Review the answer logic, then follow the source one line at a time.</p>
+            </div>
+            <span class="status">● {{ explanation.language }}</span>
+        </section>
+
+        <section class="panel subject-analysis">
+            <div class="exam-grid">
+                <article class="exam-card question-card">
+                    <small>QUESTION</small>
+                    <h2>Problem statement</h2>
+                    {% if explanation.question %}
+                    <p>{{ explanation.question }}</p>
+                    {% else %}
+                    <p class="muted-copy">No separate question statement was detected.</p>
+                    {% endif %}
+                </article>
+
+                <article class="exam-card choices-card">
+                    <small>ANSWER CHOICES</small>
+                    <h2>Options</h2>
+                    {% if explanation.choices %}
+                    <div class="choice-list">
+                        {% for choice in explanation.choices %}
+                        <div class="choice-item{% if explanation.answer.label == choice.label %} selected-choice{% endif %}">
+                            <strong>{{ choice.label }}</strong>
+                            <span>{{ choice.text }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="muted-copy">No answer choices were detected.</p>
+                    {% endif %}
+                </article>
+            </div>
+
+            <article class="answer-card">
+                <div>
+                    <small>ANSWER</small>
+                    <h2>
+                        {% if explanation.answer.label %}
+                        {{ explanation.answer.label }}{% if explanation.answer.text %} — {{ explanation.answer.text }}{% endif %}
+                        {% elif explanation.answer.text %}
+                        {{ explanation.answer.text }}
+                        {% else %}
+                        Needs review
+                        {% endif %}
+                    </h2>
+                </div>
+                <div class="answer-explanation">
+                    <strong>Explanation</strong>
+                    <p>{{ explanation.answer.explanation }}</p>
+                    {% if explanation.answer.trace %}
+                    <ol class="answer-trace">
+                        {% for step in explanation.answer.trace %}
+                        <li>{{ step }}</li>
+                        {% endfor %}
+                    </ol>
+                    {% endif %}
+                </div>
+            </article>
+
+            <div class="analysis-grid">
+                <article class="logic-card">
+                    <small>ANSWER LOGIC</small>
+                    <h2>How to reason through it</h2>
+                    <ol class="logic-list">
+                        {% for step in explanation.logic %}
+                        <li><span>{{ loop.index }}</span><p>{{ step }}</p></li>
+                        {% endfor %}
+                    </ol>
+                </article>
+
+                <article class="complexity-card">
+                    <small>COMPLEXITY CHECK</small>
+                    <h2>Time and work</h2>
+                    <p>{{ explanation.complexity }}</p>
+                </article>
+            </div>
+
+            <div class="source-heading">
+                <div>
+                    <small>{{ source_label }}</small>
+                    <h2>Source and per-line explanation</h2>
+                </div>
+                <span class="result-count">{{ explanation.lines|length }} lines</span>
+            </div>
+
+            <div class="line-explanation-list">
+                {% for line in explanation.lines %}
+                <article class="line-explanation">
+                    <div class="line-number">{{ "%02d"|format(line.number) }}</div>
+                    <div class="line-content">
+                        <pre><code>{{ line.code }}</code></pre>
+                        <p>{{ line.explanation }}</p>
+                    </div>
+                </article>
+                {% else %}
+                <p class="empty-result">No source lines were found.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <div class="center">
+            <a class="secondary" href="/#subject-b">Analyze another problem</a>
+        </div>
+
+        <footer>
+            はじめよう。
+            <span>Let's get started.</span>
+        </footer>
+    </main>
+</div>
+</body>
+</html>
