@@ -86,6 +86,51 @@
             </form>
         </section>
 
+        <section class="subject-b-section" id="subject-b">
+            <div class="subject-b-heading">
+                <div>
+                    <div class="eyebrow"><i></i> PHILNITS SUBJECT B</div>
+                    <h2>Break down a code problem</h2>
+                </div>
+                <p>Paste code or upload a problem image for line-by-line guidance.</p>
+            </div>
+
+            <div class="panel subject-b-panel">
+                <form action="{{ url_for('subject_b') }}" method="POST" enctype="multipart/form-data">
+                    <label class="code-input-label" for="code_problem">
+                        <span>
+                            <small>PASTE CODE OR PROBLEM</small>
+                            <strong>Enter the source text</strong>
+                        </span>
+                        <span class="char-limit">MAX 20,000 CHARACTERS</span>
+                    </label>
+                    <textarea
+                        id="code_problem"
+                        name="code_problem"
+                        maxlength="20000"
+                        placeholder="Paste code, pseudocode, or a problem statement here..."
+                    ></textarea>
+
+                    <div class="subject-divider"><span>OR</span></div>
+
+                    <label class="subject-drop" for="subject_image">
+                        <span class="upload-symbol">↑</span>
+                        <strong id="subject-file-title">Upload a Subject B problem image</strong>
+                        <span id="subject-file-subtitle">PNG · JPG · JPEG · WEBP — up to 4 MB</span>
+                        <input id="subject_image" name="subject_image" type="file" accept="image/png,image/jpeg,image/webp">
+                        <b>Browse image</b>
+                    </label>
+
+                    <div class="form-foot">
+                        <span class="privacy">◆ Source text is processed only for this explanation</span>
+                        <button class="primary" type="submit">
+                            Explain the problem <span>→</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
         <section class="vocabulary-section" id="vocabulary">
             <div class="vocabulary-heading">
                 <div>
@@ -214,6 +259,43 @@ drop.addEventListener('drop', event => {
         transfer.items.add(imageFiles[0]);
         input.files = transfer.files;
         input.dispatchEvent(new Event('change'));
+    }
+});
+
+const subjectInput = document.getElementById('subject_image');
+const subjectTitle = document.getElementById('subject-file-title');
+const subjectSubtitle = document.getElementById('subject-file-subtitle');
+const subjectDrop = document.querySelector('.subject-drop');
+
+subjectInput.addEventListener('change', () => {
+    if (subjectInput.files.length) {
+        subjectTitle.textContent = subjectInput.files[0].name;
+        subjectSubtitle.textContent = 'Image selected — ready to analyze';
+        subjectDrop.classList.add('selected');
+    }
+});
+
+subjectDrop.addEventListener('dragover', event => {
+    event.preventDefault();
+    subjectDrop.classList.add('dragging');
+});
+
+subjectDrop.addEventListener('dragleave', () => {
+    subjectDrop.classList.remove('dragging');
+});
+
+subjectDrop.addEventListener('drop', event => {
+    event.preventDefault();
+    subjectDrop.classList.remove('dragging');
+
+    const imageFiles = Array.from(event.dataTransfer.files)
+        .filter(file => file.type.startsWith('image/'));
+
+    if (imageFiles.length) {
+        const transfer = new DataTransfer();
+        transfer.items.add(imageFiles[0]);
+        subjectInput.files = transfer.files;
+        subjectInput.dispatchEvent(new Event('change'));
     }
 });
 
