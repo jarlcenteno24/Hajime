@@ -128,6 +128,34 @@ input {
     color: var(--accent);
 }
 
+.track-nav {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.track-nav a {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.track-nav a:hover,
+.track-nav a:focus-visible {
+    border-color: var(--accent);
+    background: #211f32;
+    color: var(--text);
+}
+
+.track-nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
 /* =========================================
    4. INTRO SECTION
 ========================================= */
@@ -188,6 +216,11 @@ input {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
+}
+
+.nihongo-panel {
+    border-top: 3px solid var(--accent);
+    scroll-margin-top: 24px;
 }
 
 .panel-head {
@@ -891,9 +924,21 @@ form {
 ========================================= */
 
 .subject-b-section {
+    --accent: #6dd6bd;
+    --accent-hover: #9ce8d4;
+
     display: flex;
     flex-direction: column;
     gap: 24px;
+    padding: 26px;
+    border: 1px solid #315d54;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #172622, #14191d 72%);
+    scroll-margin-top: 24px;
+}
+
+.subject-b-section .subject-b-panel {
+    border-color: #315d54;
 }
 
 .subject-b-heading {
@@ -959,7 +1004,7 @@ form {
     min-height: 220px;
     resize: vertical;
     padding: 18px;
-    border: 1px solid #41495a;
+    border: 1px solid #36554f;
     border-radius: 12px;
     outline: none;
     background: #13161d;
@@ -971,7 +1016,7 @@ form {
 
 .subject-b-panel textarea:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(154, 140, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(109, 214, 189, 0.12);
 }
 
 .subject-divider {
@@ -1009,7 +1054,7 @@ form {
 .subject-drop:hover,
 .subject-drop.dragging {
     border-color: var(--accent);
-    background: #211f32;
+    background: #1c302c;
 }
 
 .subject-drop.selected {
@@ -1033,9 +1078,9 @@ form {
 .subject-drop b {
     margin-top: 4px;
     padding: 8px 15px;
-    border: 1px solid #514b77;
+    border: 1px solid #386b60;
     border-radius: 9px;
-    background: #29253e;
+    background: #1d3933;
     color: var(--accent);
     font-size: 11px;
 }
@@ -1044,6 +1089,7 @@ form {
     width: 42px;
     height: 42px;
     margin: 0;
+    background: #1d3933;
     font-size: 21px;
 }
 
@@ -1051,6 +1097,11 @@ form {
     display: flex;
     flex-direction: column;
     gap: 28px;
+}
+
+.subject-b-page {
+    --accent: #6dd6bd;
+    --accent-hover: #9ce8d4;
 }
 
 .exam-grid {
@@ -1115,7 +1166,7 @@ form {
     width: 28px;
     height: 28px;
     border-radius: 7px;
-    background: #29253e;
+    background: #1d3933;
     color: var(--accent);
 }
 
@@ -1140,8 +1191,8 @@ form {
     justify-content: space-between;
     gap: 20px;
     padding: 20px 22px;
-    border-color: #514b77;
-    background: #29253e;
+    border-color: #386b60;
+    background: #1d3933;
 }
 
 .answer-card h2 {
@@ -1223,7 +1274,7 @@ form {
     height: 25px;
     flex-shrink: 0;
     border-radius: 7px;
-    background: #29253e;
+    background: #1d3933;
     color: var(--accent);
     font-size: 10px;
     font-weight: 800;
@@ -1288,7 +1339,7 @@ form {
 }
 
 .line-content code {
-    color: #d8d4ff;
+    color: #a4ead9;
     font-family: 'Noto Sans Mono', monospace;
     font-size: 13px;
 }
@@ -1401,6 +1452,10 @@ footer span {
         flex-direction: column;
     }
 
+    .subject-b-section {
+        padding: 20px;
+    }
+
     .analysis-grid {
         grid-template-columns: 1fr;
     }
@@ -1435,6 +1490,15 @@ footer span {
         text-align: right;
     }
 
+    .track-nav {
+        gap: 5px;
+    }
+
+    .track-nav a {
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
     .main {
         gap: 25px;
         padding-top: 35px;
@@ -1448,6 +1512,11 @@ footer span {
 
     .panel {
         padding: 19px;
+    }
+
+    .subject-b-section {
+        padding: 14px;
+        border-radius: 17px;
     }
 
     .panel-head {
